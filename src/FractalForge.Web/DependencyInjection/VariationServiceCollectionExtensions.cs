@@ -8,6 +8,12 @@ public static class VariationServiceCollectionExtensions
     {
         services.AddSingleton<IFractalVariation, LinearVariation>();
         services.AddSingleton<IFractalVariation, SinusoidalVariation>();
+        services.AddSingleton<IFractalVariation, SphericalVariation>();
+        services.AddSingleton<IFractalVariation, SwirlVariation>();
+        services.AddSingleton<IFractalVariation, HorseshoeVariation>();
+        services.AddSingleton<IFractalVariation, PolarVariation>();
+        services.AddSingleton<IFractalVariation, HeartVariation>();
+        services.AddSingleton<IFractalVariation, DiskVariation>();
 
         services.AddSingleton<IVariationRegistry, VariationRegistry>();
 

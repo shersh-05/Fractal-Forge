@@ -1,5 +1,6 @@
 using FractalForge.Core.Configuration;
 using FractalForge.Core.Validation;
+using FractalForge.Core.Variations;
 using Xunit;
 
 namespace FractalForge.Tests.Core.Validation;
@@ -45,9 +46,9 @@ public sealed class GenerationOptionsValidatorTests
         {
             Variations =
             [
-                new WeightedVariation(FractalForge.Core.Variations.VariationKind.Swirl, 0),
-                new WeightedVariation(FractalForge.Core.Variations.VariationKind.Linear, -1),
-                new WeightedVariation(FractalForge.Core.Variations.VariationKind.Heart, double.NaN)
+                new WeightedVariation(VariationKind.Swirl, 0),
+                new WeightedVariation(VariationKind.Linear, -1),
+                new WeightedVariation(VariationKind.Heart, double.NaN)
             ]
         };
 
@@ -69,5 +70,25 @@ public sealed class GenerationOptionsValidatorTests
 
         // Assert
         Assert.Contains("At least one fractal variation must be specified.", errors);
+    }
+
+    [Fact]
+    public void Validate_DuplicateVariations_ReturnsError()
+    {
+        // Arrange
+        var options = new GenerationOptions
+        {
+            Variations =
+            [
+                new WeightedVariation(VariationKind.Swirl, 1.0),
+                new WeightedVariation(VariationKind.Swirl, 0.8)
+            ]
+        };
+
+        // Act
+        var errors = GenerationOptionsValidator.Validate(options);
+
+        // Assert
+        Assert.Contains("Variation Swirl is specified more than once.", errors);
     }
 }

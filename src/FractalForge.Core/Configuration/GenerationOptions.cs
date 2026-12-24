@@ -12,8 +12,8 @@ public sealed record GenerationOptions
     public long Iterations { get; init; } = 2500;
     public PaletteKind Palette { get; init; } = PaletteKind.Warm;
    
-    public AffineTransform AffineTransform { get; init; } 
-        = new(A: 0.5, B: 0.0, C: 0.0, D: 0.0, E: 0.5, F: 0.0);
+    public AffineTransform AffineTransform { get; init; } =
+        new(A: 0.65, B: 0.0, C: 0.5, D: 0.0, E: 0.65, F: 0.5);
     
     public IReadOnlyList<WeightedVariation> Variations { get; init; } = 
         Array.AsReadOnly( 
