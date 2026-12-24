@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/FractalForge.Core/FractalForge.Core.csproj" />
+    <Project Path="src/FractalForge.Infrastructure/FractalForge.Infrastructure.csproj" />
+    <Project Path="src/FractalForge.Web/FractalForge.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/FractalForge.UnitTests/FractalForge.UnitTests.csproj" />
+  </Folder>
+</Solution>
