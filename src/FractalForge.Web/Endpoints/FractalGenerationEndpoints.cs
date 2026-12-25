@@ -1,3 +1,4 @@
+
 using FractalForge.Infrastructure.Jobs;
 using FractalForge.Web.Models;
 
@@ -20,8 +21,11 @@ public static class FractalGenerationEndpoints
         return endpoints;
     }
 
-    private static IResult StartGeneration(GenerationRequest request, GenerationJobManager jobManager)
+    private static IResult StartGeneration(GenerationRequest? request, GenerationJobManager jobManager)
     {
+        if (request is null)
+            return Results.BadRequest(new { error = "Generation request body is required." });
+
         try
         {
             var options = request.ToGenerationOptions();
@@ -33,9 +37,9 @@ public static class FractalGenerationEndpoints
         {
             return Results.BadRequest(new { error = exception.Message });
         }
-        catch (InvalidOperationException exception)
+        catch (InvalidOperationException)
         {
-            return Results.Conflict(new { error = exception.Message });
+            return Results.Conflict(new { error = "The generation queue is full. Try again later." });
         }
     }
 
@@ -64,7 +68,7 @@ public static class FractalGenerationEndpoints
     {
         if (jobManager.TryGetPng(id, out var pngBytes) && pngBytes is not null)
             return Results.File(pngBytes, contentType: "image/png", fileDownloadName: $"fractal-{id}.png");
-       
+
         var snapshot = jobManager.GetSnapshot(id);
 
         return snapshot is null

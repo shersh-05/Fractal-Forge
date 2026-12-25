@@ -14,7 +14,7 @@ public sealed record GenerationRequest
     public PaletteKind Palette { get; init; } = PaletteKind.Warm;
     public AffineTransform AffineTransform { get; init; } =
         new(A: 0.65, B: 0.0, C: 0.5, D: 0.0, E: 0.65, F: 0.5);
-    public List<WeightedVariationRequest> Variations { get; init; } =
+    public List<WeightedVariationRequest>? Variations { get; init; } =
     [
         new(VariationKind.Swirl, 1.0),
         new(VariationKind.Horseshoe, 0.8)
@@ -22,6 +22,19 @@ public sealed record GenerationRequest
 
     public GenerationOptions ToGenerationOptions()
     {
+        if (Variations is null)
+            throw new ArgumentException("Variation list cannot be null.", nameof(Variations));
+
+        var weightedVariations = new List<WeightedVariation>(Variations.Count);
+
+        foreach (var variation in Variations)
+        {
+            if (variation is null)
+                throw new ArgumentException("Variation list cannot contain null entries.", nameof(Variations));
+
+            weightedVariations.Add(new WeightedVariation(variation.Kind, variation.Weight));
+        }
+
         return new GenerationOptions
         {
             Width = Width,
@@ -31,7 +44,7 @@ public sealed record GenerationRequest
             Iterations = Iterations,
             Palette = Palette,
             AffineTransform = AffineTransform,
-            Variations = [.. Variations.Select(variation => new WeightedVariation(variation.Kind, variation.Weight))]
+            Variations = weightedVariations
         };
     }
 }

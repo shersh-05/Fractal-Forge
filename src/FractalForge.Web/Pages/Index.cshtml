@@ -1,0 +1,373 @@
+﻿@page
+@model IndexModel
+
+@{
+    ViewData["Title"] = "Генератор фрактального искусства";
+}
+
+<div class="page-container">
+
+
+    <section class="hero">
+
+        <div class="hero-label">
+            <span class="hero-label-line"></span>
+            A STUDY IN GENERATIVE ART
+        </div>
+
+        <h1>
+            Фракталы,<br />
+            которые <em>не повторяются.</em>
+        </h1>
+
+        <p>
+            Математика случайности превращается в изображения.
+            Настрой параметры, выбери характер и посмотри,
+            что получится на этот раз.
+        </p>
+
+    </section>
+
+
+    <div class="workspace">
+
+        <!-- ЛЕВАЯ ПАНЕЛЬ: НАСТРОЙКИ -->
+
+        <section class="settings-panel">
+
+            <div class="section-heading">
+                <div>
+                    <span class="section-number">01</span>
+                    <h2>Настройки генерации</h2>
+                </div>
+            </div>
+
+            <form id="generation-form" autocomplete="off">
+
+                <div class="form-section">
+
+                    <h3>Размер изображения</h3>
+
+                    <div class="field-grid">
+
+                        <label class="field">
+                            <span>Ширина (px)</span>
+                            <input
+                                type="number"
+                                id="width"
+                                value="1920"
+                                min="1"
+                                step="1"
+                                required />
+                        </label>
+
+                        <label class="field">
+                            <span>Высота (px)</span>
+                            <input
+                                type="number"
+                                id="height"
+                                value="1080"
+                                min="1"
+                                step="1"
+                                required />
+                        </label>
+
+                    </div>
+
+                </div>
+
+                <div class="form-section">
+
+                    <h3>Параметры вычисления</h3>
+
+                    <div class="field-grid">
+
+                        <label class="field">
+                            <span>Количество итераций</span>
+                            <input
+                                type="number"
+                                id="iterations"
+                                value="2500"
+                                min="1"
+                                step="1"
+                                required />
+                        </label>
+
+                        <label class="field">
+                            <span>Seed</span>
+                            <input
+                                type="number"
+                                id="seed"
+                                value="5"
+                                step="1"
+                                required />
+                        </label>
+
+                        <label class="field full-width">
+                            <span>Количество воркеров</span>
+                            <input
+                                type="number"
+                                id="parallelism"
+                                value="1"
+                                min="1"
+                                step="1"
+                                required />
+                        </label>
+
+                    </div>
+
+                </div>
+
+                <div class="form-section">
+
+                    <h3>Цветовая палитра</h3>
+
+                    <label class="field">
+                        <span>Палитра изображения</span>
+
+                        <select id="palette">
+                            @foreach (var palette in Model.Palettes)
+                            {
+                                <option
+                                    value="@palette.Kind"
+                                    selected="@(palette.Kind == FractalForge.Core.Configuration.PaletteKind.Warm)">
+                                    @palette.Name
+                                </option>
+                            }
+                        </select>
+                    </label>
+
+                </div>
+
+                <div class="form-section">
+
+                    <h3>Нелинейные трансформации</h3>
+
+                    <p class="field-description">
+                        Выбери необходимые трансформации и задай их веса.
+                    </p>
+
+                    <div class="variation-list">
+
+                        @foreach (var variation in Model.Variations)
+                        {
+                            <div class="variation-row">
+
+                                <label class="variation-name">
+
+                                    <input
+                                        type="checkbox"
+                                        value="@variation.Kind"
+                                        data-variation-toggle
+                                        checked="@variation.Enabled" />
+
+                                    <span>
+                                        @variation.Kind.ToString().ToLowerInvariant()
+                                    </span>
+
+                                </label>
+
+                                <input
+                                    class="weight-input"
+                                    type="number"
+                                    value="@variation.DefaultWeight.ToString(
+                                        System.Globalization.CultureInfo.InvariantCulture)"
+                                    min="0.000001"
+                                    step="any"
+                                    data-variation-weight="@variation.Kind"
+                                    disabled="@(!variation.Enabled)"
+                                    required />
+
+                            </div>
+                        }
+
+                    </div>
+
+                </div>
+
+                <div class="form-section">
+
+                    <h3>Аффинное преобразование</h3>
+
+                    <p class="field-description">
+                        Шесть параметров преобразования координат.
+                    </p>
+
+                    <div class="affine-grid">
+
+                        <label class="field">
+                            <span>a</span>
+                            <input
+                                type="number"
+                                id="affine-a"
+                                value="0.65"
+                                step="any"
+                                required />
+                        </label>
+
+                        <label class="field">
+                            <span>b</span>
+                            <input
+                                type="number"
+                                id="affine-b"
+                                value="0.0"
+                                step="any"
+                                required />
+                        </label>
+
+                        <label class="field">
+                            <span>c</span>
+                            <input
+                                type="number"
+                                id="affine-c"
+                                value="0.5"
+                                step="any"
+                                required />
+                        </label>
+
+                        <label class="field">
+                            <span>d</span>
+                            <input
+                                type="number"
+                                id="affine-d"
+                                value="0.0"
+                                step="any"
+                                required />
+                        </label>
+
+                        <label class="field">
+                            <span>e</span>
+                            <input
+                                type="number"
+                                id="affine-e"
+                                value="0.65"
+                                step="any"
+                                required />
+                        </label>
+
+                        <label class="field">
+                            <span>f</span>
+                            <input
+                                type="number"
+                                id="affine-f"
+                                value="0.5"
+                                step="any"
+                                required />
+                        </label>
+
+                    </div>
+
+                </div>
+
+                <button
+                    type="submit"
+                    id="start-button"
+                    class="primary-button"
+                    disabled>
+
+                    Запустить генерацию
+
+                </button>
+
+            </form>
+
+        </section>
+
+
+        <!-- ПРАВАЯ ПАНЕЛЬ: РЕЗУЛЬТАТ -->
+
+        <section class="preview-panel">
+
+            <div class="section-heading">
+                <div>
+                    <span class="section-number">02</span>
+                    <h2>Результат</h2>
+                </div>
+            </div>
+
+            <div class="preview-container">
+
+                <div
+                    id="preview-placeholder"
+                    class="preview-placeholder">
+
+                    <div class="placeholder-icon">◎</div>
+
+                    <h3>Пока здесь ничего нет.</h3>
+
+                    <p>
+                        Каждая генерация начинается с набора чисел.
+                        Результат увидишь здесь.
+                    </p>
+
+                </div>
+
+                <img
+                    id="preview-image"
+                    class="preview-image"
+                    alt="Сгенерированное фрактальное изображение"
+                    hidden />
+
+            </div>
+
+            <div class="generation-info">
+
+                <div class="status-header">
+                    <h3>Состояние генерации</h3>
+
+                    <span
+                        id="generation-status"
+                        class="status-badge"
+                        aria-live="polite">
+
+                        Ожидание
+
+                    </span>
+                </div>
+
+                <div class="progress-info">
+
+                    <progress
+                        id="generation-progress"
+                        value="0"
+                        max="100">
+                    </progress>
+
+                    <span id="progress-label">0%</span>
+
+                </div>
+
+                <p id="status-message" aria-live="polite">
+                    Готово к запуску генерации.
+                </p>
+
+            </div>
+
+            <div class="result-actions">
+
+                <button
+                    type="button"
+                    id="cancel-button"
+                    class="secondary-button"
+                    disabled>
+
+                    Отменить
+
+                </button>
+
+                <a
+                    id="download-link"
+                    class="primary-button download-button"
+                    hidden>
+
+                    Скачать PNG
+
+                </a>
+
+            </div>
+
+        </section>
+
+    </div>
+
+</div>

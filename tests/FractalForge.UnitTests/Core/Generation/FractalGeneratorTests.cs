@@ -202,7 +202,7 @@ public sealed class FractalGeneratorTests
             Width = 64,
             Height = 64,
             Iterations = 3,
-            Parallelism = 8
+            Parallelism = 4
         };
 
         var generator = new FractalGenerator(CreateRegistry());

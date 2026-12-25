@@ -31,10 +31,11 @@ public GenerationResult Generate(
 
     cancellationToken.ThrowIfCancellationRequested();
 
-    var iterationsPerWorker = IterationDistributor.Distribute(options.Iterations, options.Parallelism);
+    var workerCount = (int)Math.Min(options.Parallelism, options.Iterations);
+    var iterationsPerWorker = IterationDistributor.Distribute(options.Iterations, workerCount);
     var selector = new WeightedVariationSelector(options.Variations, variationRegistry);
     var viewport = FractalViewport.CreateDefault(options.Width, options.Height);
-    var accumulators = new PixelAccumulator[options.Parallelism];
+    var accumulators = new PixelAccumulator[workerCount];
     var progressLock = new object();
     var completedIterations = 0L;
 
@@ -42,7 +43,7 @@ public GenerationResult Generate(
 
     Parallel.For(
         0,
-        options.Parallelism,
+        workerCount,
         new ParallelOptions
         {
             CancellationToken = cancellationToken,

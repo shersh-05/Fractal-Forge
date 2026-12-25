@@ -91,4 +91,41 @@ public sealed class GenerationOptionsValidatorTests
         // Assert
         Assert.Contains("Variation Swirl is specified more than once.", errors);
     }
+    
+    
+    [Fact]
+    public void Validate_ResourceLimitsExceeded_ReturnsErrors()
+    {
+        // Arrange
+        var options = new GenerationOptions
+        {
+            Width = 4097,
+            Height = 2048,
+            Iterations = 100_000_001,
+            Parallelism = 5
+        };
+
+        // Act
+        var errors = GenerationOptionsValidator.Validate(options);
+
+        // Assert
+        Assert.Contains( $"Image width must not exceed {GenerationOptionsValidator.MaxImageWidth} pixels.", errors);
+        Assert.Contains( $"Image size must not exceed {GenerationOptionsValidator.MaxImagePixels} pixels.", errors);
+        Assert.Contains( $"Iteration count must not exceed {GenerationOptionsValidator.MaxIterations}.", errors);
+        Assert.Contains( $"Parallelism must not exceed {GenerationOptionsValidator.MaxParallelism}.", errors);
+    }
+
+    [Fact]
+    public void Validate_TooManyPixels_ReturnsError()
+    {
+        // Arrange
+        var options = new GenerationOptions { Width = 2048, Height = 2048 };
+
+        // Act
+        var errors = GenerationOptionsValidator.Validate(options);
+
+        // Assert
+        Assert.Contains( $"Image size must not exceed {GenerationOptionsValidator.MaxImagePixels} pixels.", errors);
+    }
+
 }

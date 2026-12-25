@@ -1,0 +1,60 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <meta name="theme-color" content="#efede5" />
+    <meta name="description"
+          content="FractalForge — инструмент для создания генеративного фрактального искусства." />
+
+    <title>@ViewData["Title"] — FractalForge</title>
+
+    <link rel="stylesheet"
+          href="~/css/site.css"
+          asp-append-version="true" />
+</head>
+<body>
+
+<header class="site-header">
+    <div class="header-content">
+
+        <a class="brand" asp-page="/Index">
+            <span class="brand-mark">f.</span>
+            <span class="brand-name">FractalForge</span>
+            <span class="brand-divider">/</span>
+            <span class="brand-edition">Generative art studio</span>
+        </a>
+
+        <div class="header-meta">
+            <span class="header-indicator"></span>
+            <span>CREATIVE TOOLKIT</span>
+            <span class="header-version">№ 001</span>
+        </div>
+
+    </div>
+</header>
+
+<main class="main-content">
+    @RenderBody()
+</main>
+
+<footer class="site-footer">
+    <div class="footer-left">
+        <span class="footer-brand">FractalForge</span>
+        <span>Independent generative art project</span>
+    </div>
+
+    <span class="footer-right">
+        MADE TO EXPLORE THE UNEXPECTED
+    </span>
+</footer>
+
+@await RenderSectionAsync("Scripts", required: false)
+<script src="~/js/site.js"
+        asp-append-version="true"
+        defer>
+</script>
+
+</body>
+</html>

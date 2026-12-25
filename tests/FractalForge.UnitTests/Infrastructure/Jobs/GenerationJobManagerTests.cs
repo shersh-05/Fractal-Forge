@@ -44,6 +44,11 @@ public sealed class GenerationJobManagerTests
 
         Assert.True(pngAvailable);
         Assert.Equal(expectedPng, actualPng);
+        
+        var secondDownloadAvailable = manager.TryGetPng(jobId, out var secondPng);
+
+        Assert.False(secondDownloadAvailable);
+        Assert.Null(secondPng);
 
         Assert.True(generationService.WasCalled);
     }
@@ -69,7 +74,9 @@ public sealed class GenerationJobManagerTests
 
         Assert.NotNull(snapshot);
         Assert.Equal(GenerationJobStatus.Failed, snapshot.Status);
-        Assert.Equal("Test generation failure.", snapshot.ErrorMessage);
+        Assert.Equal(
+            "Не удалось выполнить генерацию. Попробуйте изменить параметры и повторить запуск.",
+            snapshot.ErrorMessage);
         Assert.NotNull(snapshot.FinishedAt);
 
         Assert.False(manager.TryGetPng(jobId, out var pngBytes));
