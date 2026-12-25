@@ -1,4 +1,3 @@
-
 using FractalForge.Core.Configuration;
 using FractalForge.Core.Geometry;
 using FractalForge.Core.Random;
@@ -16,74 +15,122 @@ public sealed class FractalGenerator(IVariationRegistry variationRegistry) : IFr
 
     private const long CancellationCheckInterval = 1024;
 
-    public GenerationResult Generate(
-        GenerationOptions options,
-        IProgress<GenerationProgress>? progress = null,
-        CancellationToken cancellationToken = default)
+public GenerationResult Generate(
+    GenerationOptions options,
+    IProgress<GenerationProgress>? progress = null,
+    CancellationToken cancellationToken = default)
+{
+    ArgumentNullException.ThrowIfNull(options);
+
+    var validationErrors = GenerationOptionsValidator.Validate(options);
+
+    if (validationErrors.Count > 0)
+        throw new ArgumentException(
+            "Invalid generation options:" + Environment.NewLine + string.Join(Environment.NewLine, validationErrors),
+            nameof(options));
+
+    cancellationToken.ThrowIfCancellationRequested();
+
+    var iterationsPerWorker = IterationDistributor.Distribute(options.Iterations, options.Parallelism);
+    var selector = new WeightedVariationSelector(options.Variations, variationRegistry);
+    var viewport = FractalViewport.CreateDefault(options.Width, options.Height);
+    var accumulators = new PixelAccumulator[options.Parallelism];
+    var progressLock = new object();
+    var completedIterations = 0L;
+
+    progress?.Report(new GenerationProgress(0, options.Iterations));
+
+    Parallel.For(
+        0,
+        options.Parallelism,
+        new ParallelOptions
+        {
+            CancellationToken = cancellationToken,
+            MaxDegreeOfParallelism = options.Parallelism
+        },
+        workerIndex =>
+        {
+            var workerIterations = iterationsPerWorker[workerIndex];
+
+            var accumulator = GenerateWorker(
+                workerIndex,
+                workerIterations,
+                options,
+                selector,
+                viewport,
+                cancellationToken);
+
+            accumulators[workerIndex] = accumulator;
+
+            if (workerIterations <= 0) return;
+            
+            lock (progressLock)
+            {
+                completedIterations += workerIterations;
+                progress?.Report(new GenerationProgress(completedIterations, options.Iterations));
+            }
+        });
+
+    cancellationToken.ThrowIfCancellationRequested();
+
+    var resultAccumulator = new PixelAccumulator(options.Width, options.Height);
+
+    foreach (var accumulator in accumulators)
     {
-        ArgumentNullException.ThrowIfNull(options);
-
-        var validationErrors = GenerationOptionsValidator.Validate(options);
-
-        if (validationErrors.Count > 0)
-            throw new ArgumentException(
-                "Invalid generation options:" + Environment.NewLine +
-                string.Join(Environment.NewLine, validationErrors), nameof(options));
-
-        if (options.Parallelism != 1)
-            throw new NotSupportedException(
-                "Parallel generation is not implemented yet. Set Parallelism to 1.");
-
         cancellationToken.ThrowIfCancellationRequested();
+        resultAccumulator.MergeFrom(accumulator);
+    }
 
-        var selector = new WeightedVariationSelector(options.Variations, variationRegistry);
-        var random = new SplitMix64RandomSource(options.Seed);
-        
+    return new GenerationResult(resultAccumulator, options.Iterations);
+}
+    
+    private static PixelAccumulator GenerateWorker(
+        int workerIndex,
+        long iterations,
+        GenerationOptions options,
+        WeightedVariationSelector selector,
+        FractalViewport viewport,
+        CancellationToken cancellationToken)
+    {
+        var random = new SplitMix64RandomSource(
+            options.Parallelism == 1
+                ? options.Seed
+                : SplitMix64RandomSource.DeriveWorkerSeed(
+                    options.Seed,
+                    workerIndex));
+
+        var accumulator = new PixelAccumulator(options.Width, options.Height);
         var initialPoint = CreateInitialPoint(random);
-        
         var currentPoint = initialPoint;
         var currentColor = InitialColor;
-        
-        var viewport = FractalViewport.CreateDefault(options.Width, options.Height);
-        var accumulator = new PixelAccumulator(options.Width, options.Height);
-        var progressInterval = Math.Max(1L, options.Iterations / 100);
 
-        progress?.Report(new GenerationProgress(0, options.Iterations));
-
-        for (long iteration = 0; iteration < options.Iterations; iteration++)
+        for (long iteration = 0; iteration < iterations; iteration++)
         {
             if (iteration % CancellationCheckInterval == 0)
                 cancellationToken.ThrowIfCancellationRequested();
 
-            if (!TryGenerateNextPoint(currentPoint, options.AffineTransform, selector, random, out var nextPoint,
+            if (!TryGenerateNextPoint(
+                    currentPoint,
+                    options.AffineTransform,
+                    selector,
+                    random,
+                    out var nextPoint,
                     out var selectedVariationKind))
             {
                 currentPoint = initialPoint;
                 currentColor = InitialColor;
-            }
-            else
-            {
-                currentPoint = nextPoint;
-
-                var variationColor = GetVariationColor(selectedVariationKind);
-
-                currentColor = (currentColor + variationColor) / 2.0;
-
-                if (viewport.TryMap(currentPoint, out var pixelX, out var pixelY))
-                    accumulator.TryAdd(pixelX, pixelY, currentColor);
+                continue;
             }
 
-            var completedIterations = iteration + 1;
+            currentPoint = nextPoint;
 
-            if (completedIterations % progressInterval == 0 || completedIterations == options.Iterations)
-                progress?.Report(new GenerationProgress(
-                    completedIterations,
-                    options.Iterations));
+            currentColor = (currentColor + GetVariationColor(selectedVariationKind)) / 2.0;
+
+            if (viewport.TryMap(currentPoint, out var x, out var y))
+                accumulator.TryAdd(x, y, currentColor);
         }
 
-        cancellationToken.ThrowIfCancellationRequested();
-
-        return new GenerationResult(accumulator, options.Iterations);
+        return accumulator;
     }
 
     private static Point2D CreateInitialPoint(IRandomSource random)
@@ -93,7 +140,6 @@ public sealed class FractalGenerator(IVariationRegistry variationRegistry) : IFr
 
         return new Point2D(x, y);
     }
-
 
     private static bool TryGenerateNextPoint(
         Point2D currentPoint,
@@ -115,7 +161,6 @@ public sealed class FractalGenerator(IVariationRegistry variationRegistry) : IFr
 
         return selectedVariation.TryApply(affinePoint, out nextPoint);
     }
-
 
     private static double GetVariationColor(VariationKind kind)
         => (int)kind / (double)(Enum.GetValues<VariationKind>().Length - 1);

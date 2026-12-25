@@ -2,7 +2,7 @@ using FractalForge.Core.Geometry;
 using FractalForge.Core.Rendering;
 using Xunit;
 
-namespace FractalForge.Tests.Core.Rendering;
+namespace FractalForge.UnitTests.Core.Rendering;
 
 public sealed class FractalViewportTests
 {

@@ -6,7 +6,7 @@ using FractalForge.Infrastructure.Imaging;
 using SkiaSharp;
 using Xunit;
 
-namespace FractalForge.Tests.Infrastructure.Imaging;
+namespace FractalForge.UnitTests.Infrastructure.Imaging;
 
 public sealed class SkiaPngEncoderTests
 {

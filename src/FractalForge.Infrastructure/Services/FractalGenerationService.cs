@@ -5,10 +5,10 @@ using FractalForge.Core.Rendering;
 
 namespace FractalForge.Infrastructure.Services;
 
-public sealed class FractalGenerationService(
+public class FractalGenerationService(
     IFractalGenerator generator,
     FractalRenderer renderer,
-    IPngEncoder pngEncoder)
+    IPngEncoder pngEncoder) : IFractalGenerationService
 {
     public byte[] Generate(
         GenerationOptions options,

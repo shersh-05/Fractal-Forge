@@ -1,11 +1,10 @@
-
 using FractalForge.Core.Coloring;
 using FractalForge.Core.Configuration;
 using FractalForge.Core.Generation;
 using FractalForge.Core.Rendering;
 using Xunit;
 
-namespace FractalForge.Tests.Core.Rendering;
+namespace FractalForge.UnitTests.Core.Rendering;
 
 public sealed class FractalRendererTests
 {

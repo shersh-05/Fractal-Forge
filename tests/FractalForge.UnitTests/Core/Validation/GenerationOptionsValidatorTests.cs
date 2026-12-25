@@ -3,7 +3,7 @@ using FractalForge.Core.Validation;
 using FractalForge.Core.Variations;
 using Xunit;
 
-namespace FractalForge.Tests.Core.Validation;
+namespace FractalForge.UnitTests.Core.Validation;
 
 public sealed class GenerationOptionsValidatorTests
 {

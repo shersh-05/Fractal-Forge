@@ -2,7 +2,7 @@ using FractalForge.Core.Geometry;
 using FractalForge.Core.Variations;
 using Xunit;
 
-namespace FractalForge.Tests.Core.Variations;
+namespace FractalForge.UnitTests.Core.Variations;
 
 public sealed class PolarVariationTests
 {

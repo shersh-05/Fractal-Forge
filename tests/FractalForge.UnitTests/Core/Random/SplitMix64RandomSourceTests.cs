@@ -1,7 +1,7 @@
 using FractalForge.Core.Random;
 using Xunit;
 
-namespace FractalForge.Tests.Core.Random;
+namespace FractalForge.UnitTests.Core.Random;
 
 public sealed class SplitMix64RandomSourceTests
 {

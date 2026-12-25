@@ -2,7 +2,7 @@ using FractalForge.Core.Generation;
 using FractalForge.Core.Rendering;
 using Xunit;
 
-namespace FractalForge.Tests.Core.Generation;
+namespace FractalForge.UnitTests.Core.Generation;
 
 public sealed class GenerationResultTests
 {

@@ -1,4 +1,3 @@
-
 using FractalForge.Core.Coloring;
 using FractalForge.Core.Configuration;
 using FractalForge.Core.Generation;
@@ -6,7 +5,7 @@ using FractalForge.Core.Rendering;
 using FractalForge.Infrastructure.Services;
 using Xunit;
 
-namespace FractalForge.Tests.Infrastructure.Services;
+namespace FractalForge.UnitTests.Infrastructure.Services;
 
 public sealed class FractalGenerationServiceTests
 {

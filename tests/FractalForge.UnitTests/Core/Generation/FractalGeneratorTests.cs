@@ -1,11 +1,10 @@
-
 using FractalForge.Core.Configuration;
 using FractalForge.Core.Generation;
 using FractalForge.Core.Geometry;
 using FractalForge.Core.Variations;
 using Xunit;
 
-namespace FractalForge.Tests.Core.Generation;
+namespace FractalForge.UnitTests.Core.Generation;
 
 public sealed class FractalGeneratorTests
 {
@@ -127,10 +126,7 @@ public sealed class FractalGeneratorTests
 
         // Act & Assert
         Assert.Throws<OperationCanceledException>(
-            () => generator.Generate(
-                options,
-                progress,
-                cancellationTokenSource.Token));
+            () => generator.Generate(options, progress, cancellationTokenSource.Token));
     }
 
 
@@ -148,16 +144,76 @@ public sealed class FractalGeneratorTests
     }
 
     [Fact]
-    public void Generate_ParallelismGreaterThanOne_ThrowsNotSupportedException()
+    public void Generate_ParallelismGreaterThanOne_CompletesSuccessfully()
     {
         // Arrange
-        var generator = new FractalGenerator(_registry);
+        var options = CreateOptions() with
+        {
+            Width = 128,
+            Height = 128,
+            Iterations = 10_000,
+            Parallelism = 4
+        };
 
-        var options = CreateOptions() with { Parallelism = 2 };
+        var generator = new FractalGenerator(CreateRegistry());
 
-        // Act & Assert
-        Assert.Throws<NotSupportedException>(
-            () => generator.Generate(options, cancellationToken: TestContext.Current.CancellationToken));
+        // Act
+        var result = generator.Generate(options, cancellationToken: TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.NotNull(result);
+        Assert.Equal(options.Iterations, result.Iterations);
+        Assert.Equal(options.Width, result.Accumulator.Width);
+        Assert.Equal(options.Height, result.Accumulator.Height);
+        Assert.True(result.Accumulator.TotalHits > 0);
+    }
+
+    [Fact]
+    public void Generate_SameSeedAndParallelism_ProducesIdenticalResults()
+    {
+        // Arrange
+        var options = CreateOptions() with
+        {
+            Width = 128,
+            Height = 128,
+            Iterations = 10_000,
+            Parallelism = 4,
+            Seed = 12345
+        };
+
+        var firstGenerator = new FractalGenerator(CreateRegistry());
+        var secondGenerator = new FractalGenerator(CreateRegistry());
+
+        // Act
+        var firstResult = firstGenerator.Generate(options, cancellationToken: TestContext.Current.CancellationToken);
+        var secondResult = secondGenerator.Generate(options, cancellationToken: TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.Equal(firstResult.Accumulator.HitCounts.ToArray(), secondResult.Accumulator.HitCounts.ToArray());
+        Assert.Equal(firstResult.Accumulator.ColorSums.ToArray(), secondResult.Accumulator.ColorSums.ToArray());
+    }
+
+    [Fact]
+    public void Generate_MoreWorkersThanIterations_CompletesSuccessfully()
+    {
+        // Arrange
+        var options = CreateOptions() with
+        {
+            Width = 64,
+            Height = 64,
+            Iterations = 3,
+            Parallelism = 8
+        };
+
+        var generator = new FractalGenerator(CreateRegistry());
+
+        // Act
+        var result = generator.Generate(options, cancellationToken: TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.NotNull(result);
+        Assert.Equal(3, result.Iterations);
+        Assert.True(result.Accumulator.TotalHits <= 3);
     }
 
     [Fact]
@@ -202,6 +258,61 @@ public sealed class FractalGeneratorTests
             .Count(count => count > 0);
 
         Assert.True(occupiedPixels > 10);
+    }
+    
+    [Fact]
+    public void Generate_ParallelismGreaterThanOne_ReportsMonotonicProgress()
+    {
+        // Arrange
+        var options = CreateOptions() with
+        {
+            Width = 128,
+            Height = 128,
+            Iterations = 10_000,
+            Parallelism = 4
+        };
+
+        var generator = new FractalGenerator(CreateRegistry());
+        var reportedProgress = new List<GenerationProgress>();
+        var progress = new InlineProgress<GenerationProgress>(reportedProgress.Add);
+
+        // Act
+        generator.Generate(options, progress, TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.NotEmpty(reportedProgress);
+        Assert.Equal(0, reportedProgress[0].CompletedIterations);
+        Assert.Equal(options.Iterations, reportedProgress[^1].CompletedIterations);
+
+        for (var i = 1; i < reportedProgress.Count; i++)
+            Assert.True(reportedProgress[i].CompletedIterations >= reportedProgress[i - 1].CompletedIterations);
+    }
+    
+    [Fact]
+    public void Generate_ParallelismGreaterThanOne_CancellationRequested_ThrowsOperationCanceledException()
+    {
+        // Arrange
+        var options = CreateOptions() with
+        {
+            Width = 128,
+            Height = 128,
+            Iterations = 100_000,
+            Parallelism = 4
+        };
+
+        var generator = new FractalGenerator(CreateRegistry());
+
+        using var cancellationTokenSource = new CancellationTokenSource();
+
+        // Act
+        var progress = new CancellingProgress(cancellationTokenSource);
+
+        // Assert
+        Assert.Throws<OperationCanceledException>(
+            () => generator.Generate(
+                options,
+                progress,
+                cancellationTokenSource.Token));
     }
 
     private static GenerationOptions CreateOptions(long seed = 5, long iterations = 10_000)

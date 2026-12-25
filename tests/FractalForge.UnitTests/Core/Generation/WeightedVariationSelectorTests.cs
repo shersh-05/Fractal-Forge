@@ -4,7 +4,7 @@ using FractalForge.Core.Random;
 using FractalForge.Core.Variations;
 using Xunit;
 
-namespace FractalForge.Tests.Core.Generation;
+namespace FractalForge.UnitTests.Core.Generation;
 
 public sealed class WeightedVariationSelectorTests
 {

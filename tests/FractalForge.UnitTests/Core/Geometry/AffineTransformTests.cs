@@ -1,7 +1,7 @@
 using FractalForge.Core.Geometry;
 using Xunit;
 
-namespace FractalForge.Tests.Core.Geometry;
+namespace FractalForge.UnitTests.Core.Geometry;
 
 public sealed class AffineTransformTests
 {

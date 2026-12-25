@@ -1,7 +1,7 @@
 using FractalForge.Core.Generation;
 using Xunit;
 
-namespace FractalForge.Tests.Core.Generation;
+namespace FractalForge.UnitTests.Core.Generation;
 
 public sealed class GenerationProgressTests
 {

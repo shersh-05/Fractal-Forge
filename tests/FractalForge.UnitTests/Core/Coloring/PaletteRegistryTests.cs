@@ -2,7 +2,7 @@ using FractalForge.Core.Coloring;
 using FractalForge.Core.Configuration;
 using Xunit;
 
-namespace FractalForge.Tests.Core.Coloring;
+namespace FractalForge.UnitTests.Core.Coloring;
 
 public sealed class PaletteRegistryTests
 {
