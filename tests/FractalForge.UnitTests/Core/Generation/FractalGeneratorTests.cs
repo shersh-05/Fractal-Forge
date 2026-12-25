@@ -90,6 +90,19 @@ public sealed class FractalGeneratorTests
         Assert.Equal(0, reports[0].CompletedIterations);
         Assert.Equal(options.Iterations, reports[^1].CompletedIterations);
 
+        Assert.Contains(reports, report =>
+            report.CompletedIterations > 0 &&
+            report.CompletedIterations < options.Iterations);
+
+        for (var i = 1; i < reports.Count; i++)
+            Assert.True(reports[i].CompletedIterations > reports[i - 1].CompletedIterations);
+
+        Assert.All(reports, report =>
+        {
+            Assert.InRange(report.CompletedIterations, 0, options.Iterations);
+            Assert.Equal(options.Iterations, report.TotalIterations);
+        });
+
         Assert.Equal(100.0, reports[^1].Percentage);
         Assert.True(reports[^1].IsCompleted);
     }
@@ -284,8 +297,12 @@ public sealed class FractalGeneratorTests
         Assert.Equal(0, reportedProgress[0].CompletedIterations);
         Assert.Equal(options.Iterations, reportedProgress[^1].CompletedIterations);
 
+        Assert.Contains(reportedProgress, report =>
+            report.CompletedIterations > 0 &&
+            report.CompletedIterations < options.Iterations);
+
         for (var i = 1; i < reportedProgress.Count; i++)
-            Assert.True(reportedProgress[i].CompletedIterations >= reportedProgress[i - 1].CompletedIterations);
+            Assert.True(reportedProgress[i].CompletedIterations > reportedProgress[i - 1].CompletedIterations);
     }
     
     [Fact]
